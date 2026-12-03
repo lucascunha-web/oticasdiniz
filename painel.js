@@ -89,7 +89,7 @@ if (!user) {
 }
 
 const normalizedRole = normalizeText(role);
-const isSeller = normalizedRole === "vendedor";
+const isSeller = ["vendedor", "vendedor_caixa"].includes(normalizedRole);
 const isAdmin = ["admin", "administrador"].includes(normalizedRole);
 const isManager = normalizedRole === "gerente";
 const canViewDashboard = isAdmin || isManager;
@@ -129,7 +129,8 @@ const metrics = {
 
 document.getElementById("userName").textContent = formatName(user || "Usuario");
 document.getElementById("mobileUserName").textContent = formatName(user || "Usuario");
-document.getElementById("userRole").textContent = accessProfile.cargo;
+document.getElementById("userRole").textContent =
+  normalizedRole === "vendedor_caixa" ? "Vendedor/Caixa" : accessProfile.cargo;
 document.getElementById("monthLabel").textContent = `Referencia ${formatMonth(monthKey)}`;
 
 if (!isSeller) {
@@ -1193,7 +1194,7 @@ function renderManagerSellerCards(allSellerMetrics, sellersMap) {
 
   const profiles = managerSellerProfiles
     .filter(profile =>
-      normalizeText(profile.cargo) === "vendedor" &&
+      ["vendedor", "vendedor_caixa"].includes(normalizeText(profile.cargo)) &&
       isSameStoreId(profile.loja, accessProfile.loja) &&
       typeof profile.nomeUsuario === "string" &&
       profile.nomeUsuario.trim()
@@ -1601,7 +1602,7 @@ async function loadManagerSellerProfiles() {
   const snapshot = await getDocs(query(
     collection(db, "acessos"),
     where("loja", "==", accessProfile.loja),
-    where("cargo", "==", "vendedor")
+    where("cargo", "in", ["vendedor", "vendedor_caixa"])
   ));
 
   return snapshot.docs

@@ -103,7 +103,7 @@ function warrantyTypesFor(material){
 const U_role=norm(accessProfile.cargo);
 const isAdmin=["admin","administrador"].includes(U_role);
 const isEst=["estoquista","estoque","almoxarifado"].includes(U_role);
-const isCashier=U_role==="caixa";
+const isCashier=["caixa","vendedor_caixa"].includes(U_role);
 const isMan=isAdmin||U_role==="gerente";
 const canManageCaixa=isMan||isCashier;
 const canRun=(isMan||U_role==="vendedor"||isCashier)||isEst; // pode abrir a tela do Caixa
@@ -187,7 +187,7 @@ function drawShell(){
     :"";
   const isT=cxDate===TODAY,isF=cxDate>TODAY;
   const dnote=isT?`Hoje · ${longFmt(cxDate)}`:isF?`Data: ${longFmt(cxDate)} (futura)`:`Data: ${longFmt(cxDate)}`;
-  const roleL=isAdmin?"Administração":isCashier?"Caixa":isMan?"Gerência":isEst?"Estoquista":"Operação";
+  const roleL=isAdmin?"Administração":U_role==="vendedor_caixa"?"Vendedor/Caixa":isCashier?"Caixa":isMan?"Gerência":isEst?"Estoquista":"Operação";
   v.innerHTML=`
    <div class="cx-card">
     <div class="cx-toolbar">
