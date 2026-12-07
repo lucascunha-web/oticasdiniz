@@ -9,7 +9,9 @@ const validRoles = new Set([
   "estoque",
   "almoxarifado",
   "caixa",
-  "vendedor_caixa"
+  "vendedor_caixa",
+  "estoquista_caixa",
+  "funcionario"
 ]);
 
 export async function loadVerifiedAccessProfile(auth, db) {

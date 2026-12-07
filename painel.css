@@ -5655,3 +5655,220 @@ body.manager-view #storeChartContainer {
     transition-duration: 240ms !important;
   }
 }
+
+/* Folgas */
+.folgas-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.folgas-nav h3 {
+  min-width: 200px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.folgas-nav h3::first-letter { text-transform: uppercase; }
+
+.folgas-nav button {
+  width: 36px;
+  height: 36px;
+  color: var(--ink);
+  font-size: 1.4rem;
+  line-height: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--btn-row-action-bg);
+  cursor: pointer;
+}
+
+.folgas-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.folgas-filters[hidden],
+.folgas-box[hidden] { display: none; }
+
+.folgas-filters label {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.folgas-filters select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.folgas-hint {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.folgas-hint.error { color: var(--red); font-weight: 700; }
+
+.folgas-weekdays,
+.folgas-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.folgas-weekdays {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.folgas-day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  min-height: 96px;
+  padding: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+button.folgas-day:enabled { cursor: pointer; }
+button.folgas-day:enabled:hover { border-color: var(--muted); }
+
+.folgas-day.today { border: 2px solid var(--red); }
+.folgas-day.today .folgas-number { color: var(--red); }
+.folgas-day.selected { box-shadow: 0 0 0 2px var(--muted); }
+
+.folgas-day.off,
+button.folgas-day.off:enabled:hover {
+  border-color: var(--red);
+  background: var(--geral-row-bg);
+}
+
+.folgas-tag {
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .folgas-tag,
+[data-theme="dark"] .folgas-day.today .folgas-number,
+[data-theme="dark"] .folgas-hint.error { color: #fca5a5; }
+
+.folgas-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.folgas-chip {
+  overflow: hidden;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 4px;
+  background: var(--btn-row-action-bg);
+}
+
+.folgas-more {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.folgas-count { display: none; }
+
+.folgas-box {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.folgas-box h4 {
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.folgas-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folgas-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  color: var(--ink);
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.folgas-list li span,
+.folgas-empty {
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .folgas-names { display: none; }
+
+  .folgas-count {
+    display: block;
+    align-self: center;
+    min-width: 20px;
+    margin-top: auto;
+    padding: 1px 4px;
+    font-size: 0.7rem;
+    text-align: center;
+    border-radius: 10px;
+    background: var(--btn-row-action-bg);
+  }
+}
+
+@media (max-width: 600px) {
+  .folgas-weekdays,
+  .folgas-grid { gap: 3px; }
+
+  .folgas-nav h3 { min-width: 0; flex: 1; }
+
+  .folgas-day {
+    align-items: center;
+    min-height: 56px;
+    padding: 4px 2px;
+    font-size: 0.85rem;
+    border-radius: 8px;
+  }
+
+  .folgas-tag { font-size: 0.55rem; }
+}

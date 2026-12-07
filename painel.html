@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="painel.css?v=48">
+  <link rel="stylesheet" href="painel.css?v=50">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -82,6 +82,10 @@
         <button class="top-nav-button" type="button" id="caixaButton" data-page="caixa">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3m4 0h3M7 3h10"/></svg>
           <span>Caixa</span>
+        </button>
+        <button class="top-nav-button" type="button" id="folgasButton" data-page="folgas">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
+          <span>Folgas</span>
         </button>
         <div class="nav-dropdown">
           <button class="top-nav-button" id="tabelasToggle" type="button" aria-expanded="false">
@@ -414,6 +418,35 @@
     </div>
   </section>
 
+  <section class="announcements-panel workspace-page" id="folgasPanel" data-page-view="folgas" aria-label="Folgas" hidden>
+    <div class="announcements-card folgas-card">
+      <div class="announcements-heading">
+        <h2>Folgas</h2>
+        <button type="button" id="closeFolgas" aria-label="Fechar folgas">×</button>
+      </div>
+      <div class="folgas-nav">
+        <button type="button" id="folgasPrevMonth" aria-label="Mês anterior">‹</button>
+        <h3 id="folgasMonthLabel" aria-live="polite"></h3>
+        <button type="button" id="folgasNextMonth" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="folgas-filters" id="folgasFilters" hidden>
+        <label>Loja
+          <select id="folgasStore" class="stock-select"></select>
+        </label>
+        <label>Funcionário
+          <select id="folgasEmployee" class="stock-select"></select>
+        </label>
+      </div>
+      <p class="folgas-hint" id="folgasHint" role="status"></p>
+      <div class="folgas-weekdays" aria-hidden="true">
+        <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+      </div>
+      <div class="folgas-grid" id="folgasGrid"></div>
+      <div class="folgas-box" id="folgasDayDetail" hidden></div>
+      <div class="folgas-box" id="folgasSummary" hidden></div>
+    </div>
+  </section>
+
   <!-- Modal Flutuante para Vídeo -->
   <div id="videoModal" class="admin-modal" style="display: none; background: rgba(0,0,0,0.85); z-index: 10000000;">
     <div class="admin-card" style="max-width: 1000px; padding: 10px; background: #000; border: 2px solid #333;">
@@ -539,8 +572,9 @@
 
   <img class="panel-watermark" src="logodiniz.png" alt="" aria-hidden="true">
 
-  <script type="module" src="painel.js?v=20261023-chart-gradient-guard"></script>
+  <script type="module" src="painel.js?v=20261207-funcionario"></script>
   <script type="module" src="admin.js"></script>
-  <script type="module" src="caixa.js?v=20261023-entrega-vendedor-readonly"></script>
+  <script type="module" src="folgas.js?v=4"></script>
+  <script type="module" src="caixa.js?v=20261207-funcionario"></script>
 </body>
 </html>

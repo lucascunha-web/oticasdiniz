@@ -101,8 +101,9 @@ function warrantyTypesFor(material){
 
 /* sessão / permissão (Etapa5) */
 const U_role=norm(accessProfile.cargo);
-const isAdmin=["admin","administrador"].includes(U_role);
-const isEst=["estoquista","estoque","almoxarifado"].includes(U_role);
+// estoquista_caixa tem no Caixa as mesmas permissões do administrador
+const isAdmin=["admin","administrador","estoquista_caixa"].includes(U_role);
+const isEst=["estoquista","estoque","almoxarifado","funcionario"].includes(U_role); // somente visualização
 const isCashier=["caixa","vendedor_caixa"].includes(U_role);
 const isMan=isAdmin||U_role==="gerente";
 const canManageCaixa=isMan||isCashier;
@@ -187,7 +188,7 @@ function drawShell(){
     :"";
   const isT=cxDate===TODAY,isF=cxDate>TODAY;
   const dnote=isT?`Hoje · ${longFmt(cxDate)}`:isF?`Data: ${longFmt(cxDate)} (futura)`:`Data: ${longFmt(cxDate)}`;
-  const roleL=isAdmin?"Administração":U_role==="vendedor_caixa"?"Vendedor/Caixa":isCashier?"Caixa":isMan?"Gerência":isEst?"Estoquista":"Operação";
+  const roleL=U_role==="funcionario"?"Funcionário":U_role==="estoquista_caixa"?"Estoquista/Caixa":isAdmin?"Administração":U_role==="vendedor_caixa"?"Vendedor/Caixa":isCashier?"Caixa":isMan?"Gerência":isEst?"Estoquista":"Operação";
   v.innerHTML=`
    <div class="cx-card">
     <div class="cx-toolbar">

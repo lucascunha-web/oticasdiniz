@@ -130,7 +130,10 @@ const metrics = {
 document.getElementById("userName").textContent = formatName(user || "Usuario");
 document.getElementById("mobileUserName").textContent = formatName(user || "Usuario");
 document.getElementById("userRole").textContent =
-  normalizedRole === "vendedor_caixa" ? "Vendedor/Caixa" : accessProfile.cargo;
+  normalizedRole === "vendedor_caixa" ? "Vendedor/Caixa"
+    : normalizedRole === "estoquista_caixa" ? "Estoquista/Caixa"
+    : normalizedRole === "funcionario" ? "Funcionário"
+    : accessProfile.cargo;
 document.getElementById("monthLabel").textContent = `Referencia ${formatMonth(monthKey)}`;
 
 if (!isSeller) {
@@ -312,7 +315,9 @@ document.getElementById("closeVideoModal")?.addEventListener("click", () => {
 });
 
 const roleNorm = normalizeText(role);
-const isControlRole = ["admin", "administrador", "estoquista"].includes(roleNorm);
+const isControlRole = ["admin", "administrador", "estoquista", "estoquista_caixa"].includes(roleNorm);
+// Cargo "funcionario": só visualiza (sem reservar, separar, cancelar ou ajustar lentes)
+const isViewer = roleNorm === "funcionario";
 
 // --- Sistema de Notificação de Reservas (Real-time) ---
 if (isControlRole) {
@@ -549,8 +554,8 @@ document.getElementById("btnConsultarEstoque")?.addEventListener("click", async 
             <div>
               <h4>${brand.label}</h4>
               <button class="btn-reserve-item ${!canReserve ? 'disabled' : ''}" 
-                ${canReserve ? `onclick="window.openReserveModal('${brand.key}', '${brand.label}', '${idOD}', '${idOE}')"` : ''}>
-                ${canReserve ? 'Reservar' : 'Indisponível'}
+                ${canReserve && !isViewer ? `onclick="window.openReserveModal('${brand.key}', '${brand.label}', '${idOD}', '${idOE}')"` : ''}>
+                ${canReserve ? (isViewer ? 'Disponível' : 'Reservar') : 'Indisponível'}
               </button>
             </div>
           </div>
@@ -706,7 +711,7 @@ document.getElementById("btnViewReservas")?.addEventListener("click", async () =
     const reservas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     
     // Se não for admin/estoquista, vê apenas as suas em AGUARDANDO
-    const filtered = isControlRole ? reservas : reservas.filter(r => r.usuario === user);
+    const filtered = isControlRole || isViewer ? reservas : reservas.filter(r => r.usuario === user);
 
     if (!filtered.length) {
       container.innerHTML = "<p class='empty-state'>Nenhuma reserva AGUARDANDO no momento.</p>";
@@ -743,7 +748,7 @@ document.getElementById("btnViewReservas")?.addEventListener("click", async () =
             ${isControlRole ? `
               <button class="btn-separate" onclick="window.separateAction('${r.id}', '${r.idOD}', '${r.idOE}')">Separar Estoque</button>
             ` : ''}
-            <button class="btn-cancel-reserva" onclick="window.cancelReserva('${r.id}')">Cancelar</button>
+            ${isViewer ? '' : `<button class="btn-cancel-reserva" onclick="window.cancelReserva('${r.id}')">Cancelar</button>`}
           </div>
         </div>
       `;
