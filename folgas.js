@@ -76,6 +76,45 @@ function inStoreFilter(person) {
   return !isAdmin || !storeSelect.value || person.loja === storeSelect.value;
 }
 
+// Cada loja tem uma cor fixa na visão do admin (as classes estão no painel.css)
+const STORE_COLORS = 8;
+const storeNumber = (a, b) => a.localeCompare(b, "pt-BR", { numeric: true });
+
+function allStores() {
+  return [...new Set(employees.map((e) => e.loja).filter(Boolean))].sort(storeNumber);
+}
+
+function storeClass(loja) {
+  const index = isAdmin ? allStores().indexOf(loja) : -1;
+  return index < 0 ? "" : `folgas-store folgas-store-${index % STORE_COLORS}`;
+}
+
+const isManagerRecord = (person) => (person.cargo || "").toLowerCase() === "gerente";
+
+// Agrupa por loja, com o gerente na frente
+function byStoreAndRole(a, b) {
+  return storeNumber(a.loja || "", b.loja || "")
+    || isManagerRecord(b) - isManagerRecord(a)
+    || byName(a, b);
+}
+
+// No card cabe só o primeiro nome; nomes repetidos ganham a inicial do sobrenome
+function shortName(person, people) {
+  const [first, ...rest] = person.nomeUsuario.split(/\s+/);
+  const repeated = people.some((p) => p.uid !== person.uid && p.nomeUsuario.split(/\s+/)[0] === first);
+  return repeated && rest.length ? `${first} ${rest.at(-1)[0]}.` : first;
+}
+
+function renderLegend() {
+  const box = $("folgasLegend");
+  const stores = allStores().filter((loja) => inStoreFilter({ loja }));
+  box.hidden = !isAdmin || !stores.length;
+  box.replaceChildren(
+    ...stores.map((loja) => element("span", `folgas-chip ${storeClass(loja)}`, storeLabel(loja))),
+    element("span", "folgas-legend-note", "Gerente em negrito")
+  );
+}
+
 function selectedEmployee() {
   return isAdmin ? employees.find((e) => e.uid === employeeSelect.value) : null;
 }
@@ -94,8 +133,7 @@ async function loadEmployees() {
     .sort(byName);
 
   const current = storeSelect.value;
-  const stores = [...new Set(employees.map((e) => e.loja).filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+  const stores = allStores();
   storeSelect.replaceChildren(
     new Option("Todas as lojas", ""),
     ...stores.map((loja) => new Option(storeLabel(loja), loja))
@@ -176,9 +214,13 @@ function render() {
   const year = shownMonth.getFullYear();
   const month = shownMonth.getMonth();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const today = new Date().toDateString();
+  const now = new Date();
+  const today = now.toDateString();
+  // Semana atual, de domingo a sábado
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 6);
   const employee = selectedEmployee();
-  const visible = records.filter((r) => r.dias?.length && inStoreFilter(r));
+  const visible = records.filter((r) => r.dias?.length && inStoreFilter(r)).sort(byStoreAndRole);
   const ownDays = new Set(
     employee
       ? records.find((r) => r.uid === employee.uid)?.dias
@@ -204,7 +246,9 @@ function render() {
     cell.dataset.day = day;
     cell.append(element("span", "folgas-number", day));
 
-    if (new Date(year, month, day).toDateString() === today) {
+    const date = new Date(year, month, day);
+    if (date >= weekStart && date <= weekEnd) cell.classList.add("week");
+    if (date.toDateString() === today) {
       cell.classList.add("today");
       cell.setAttribute("aria-current", "date");
     }
@@ -222,8 +266,14 @@ function render() {
       const others = people.filter((p) => p.uid !== employee?.uid);
       if (others.length) {
         const names = element("span", "folgas-names");
-        others.slice(0, 3).forEach((p) => names.append(element("span", "folgas-chip", p.nomeUsuario)));
-        if (others.length > 3) names.append(element("span", "folgas-more", `+${others.length - 3}`));
+        // Até 8 nomes: 2 colunas x 4 linhas
+        others.slice(0, 8).forEach((p) => {
+          const chip = element("span", `folgas-chip ${storeClass(p.loja)}`, shortName(p, visible));
+          if (isManagerRecord(p)) chip.classList.add("manager");
+          chip.title = `${p.nomeUsuario} · ${roleLabel(p.cargo)} · ${storeLabel(p.loja)}`;
+          names.append(chip);
+        });
+        if (others.length > 8) names.append(element("span", "folgas-more", `+${others.length - 8}`));
         cell.append(names, element("span", "folgas-count", others.length));
       }
 
@@ -236,7 +286,9 @@ function render() {
     cells.push(cell);
   }
 
+  grid.classList.toggle("team", seesTeam);
   grid.replaceChildren(...cells);
+  renderLegend();
   if (focusedDay) grid.querySelector(`[data-day="${focusedDay}"]`)?.focus();
 
   renderDayDetail(visible);
@@ -251,7 +303,7 @@ function renderDayDetail(visible) {
 
   const people = visible.filter((r) => r.dias.includes(selectedDay));
   const list = element("ul", "folgas-list");
-  people.forEach((p) => list.append(listItem(p.nomeUsuario, `${roleLabel(p.cargo)} · ${storeLabel(p.loja)}`)));
+  people.forEach((p) => list.append(listItem(p.nomeUsuario, `${roleLabel(p.cargo)} · ${storeLabel(p.loja)}`, p)));
 
   box.replaceChildren(
     element("h4", "", `Dia ${selectedDay}`),
@@ -264,22 +316,81 @@ function renderSummary(visible) {
   box.hidden = loading;
   if (loading) return;
 
-  const list = element("ul", "folgas-list");
-  visible.forEach((r) => {
-    const days = [...r.dias].sort((a, b) => a - b).join(", ");
-    const who = seesTeam ? `${r.nomeUsuario} · ${storeLabel(r.loja)}` : "Dias";
-    list.append(listItem(who, days));
-  });
-
   box.replaceChildren(
     element("h4", "", seesTeam ? "Resumo do mês" : "Suas folgas no mês"),
-    visible.length ? list : element("p", "folgas-empty", "Nenhuma folga marcada neste mês.")
+    visible.length
+      ? (seesTeam ? teamTable(visible) : ownTable(visible))
+      : element("p", "folgas-empty", "Nenhuma folga marcada neste mês.")
   );
 }
 
-function listItem(title, detail) {
+const sortedDays = (days) => [...days].sort((a, b) => a - b);
+
+// Monta a "planilha": cabeçalho + corpo, com rolagem lateral se não couber
+function sheet(headers, rows) {
+  const table = element("table", "folgas-table");
+  const head = element("tr");
+  headers.forEach((text) => head.append(element("th", "", text)));
+  const thead = element("thead");
+  const tbody = element("tbody");
+  thead.append(head);
+  tbody.append(...rows);
+  table.append(thead, tbody);
+
+  const wrapper = element("div", "folgas-sheet");
+  wrapper.append(table);
+  return wrapper;
+}
+
+// Uma linha por funcionário; o admin ganha um título colorido por loja
+function teamTable(visible) {
+  const rows = [];
+  let store = null;
+  visible.forEach((r) => {
+    if (isAdmin && r.loja !== store) {
+      store = r.loja;
+      const title = element("tr", `folgas-group ${storeClass(store)}`);
+      const cell = element("td", "", storeLabel(store));
+      cell.colSpan = 3;
+      title.append(cell);
+      rows.push(title);
+    }
+
+    const row = element("tr", isManagerRecord(r) ? "manager" : "");
+    const name = element("td", "", r.nomeUsuario);
+    name.append(element("small", "", roleLabel(r.cargo)));
+
+    const days = element("td");
+    const list = element("div", "folgas-days");
+    sortedDays(r.dias).forEach((day) => list.append(element("span", "", day)));
+    days.append(list);
+
+    row.append(name, days, element("td", "folgas-total", r.dias.length));
+    rows.push(row);
+  });
+  return sheet(["Funcionário", "Dias de folga", "Total"], rows);
+}
+
+// Visão do próprio funcionário: uma linha por dia de folga
+function ownTable(visible) {
+  const rows = sortedDays(visible.flatMap((r) => r.dias)).map((day) => {
+    const date = new Date(shownMonth.getFullYear(), shownMonth.getMonth(), day);
+    const row = element("tr");
+    row.append(
+      element("td", "", date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })),
+      element("td", "folgas-weekday", date.toLocaleDateString("pt-BR", { weekday: "long" }))
+    );
+    return row;
+  });
+  return sheet(["Data", "Dia da semana"], rows);
+}
+
+function listItem(title, detail, person) {
   const item = element("li");
-  item.append(element("strong", "", title), element("span", "", detail));
+  const name = element(person && !isManagerRecord(person) ? "span" : "strong", "folgas-person", title);
+  const color = person ? storeClass(person.loja) : "";
+  if (color) name.className += ` ${color}`;
+  item.append(name, element("span", "", detail));
   return item;
 }
 

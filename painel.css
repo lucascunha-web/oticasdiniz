@@ -5763,6 +5763,11 @@ body.manager-view #storeChartContainer {
 button.folgas-day:enabled { cursor: pointer; }
 button.folgas-day:enabled:hover { border-color: var(--muted); }
 
+.folgas-day.week {
+  border-color: #eab308;
+  background: color-mix(in srgb, #facc15 18%, var(--surface));
+}
+
 .folgas-day.today { border: 2px solid var(--red); }
 .folgas-day.today .folgas-number { color: var(--red); }
 .folgas-day.selected { box-shadow: 0 0 0 2px var(--muted); }
@@ -5785,19 +5790,74 @@ button.folgas-day.off:enabled:hover {
 [data-theme="dark"] .folgas-hint.error { color: #fca5a5; }
 
 .folgas-names {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
+  width: 100%;
 }
 
 .folgas-chip {
   overflow: hidden;
   padding: 2px 6px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
   border-radius: 4px;
   background: var(--btn-row-action-bg);
+}
+
+.folgas-chip.manager { font-weight: 900; }
+
+.folgas-store-0 { --store: #2563eb; }
+.folgas-store-1 { --store: #16a34a; }
+.folgas-store-2 { --store: #d97706; }
+.folgas-store-3 { --store: #9333ea; }
+.folgas-store-4 { --store: #0891b2; }
+.folgas-store-5 { --store: #db2777; }
+.folgas-store-6 { --store: #65a30d; }
+.folgas-store-7 { --store: #92400e; }
+
+.folgas-chip.folgas-store {
+  border-left: 3px solid var(--store);
+  background: color-mix(in srgb, var(--store) 24%, var(--surface));
+}
+
+.folgas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.folgas-legend[hidden] { display: none; }
+
+.folgas-legend-note {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.folgas-list li .folgas-person { color: var(--ink); }
+
+.folgas-list li .folgas-person.folgas-store {
+  padding-left: 8px;
+  border-left: 4px solid var(--store);
+}
+
+@media (min-width: 901px) {
+  .folgas-grid.team .folgas-day { min-height: 112px; }
+  .folgas-grid.team .folgas-day { padding-left: 5px; padding-right: 5px; }
+}
+
+/* Telas médias: nomes mais compactos para não cortar */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .folgas-grid.team { gap: 3px; }
+  .folgas-grid.team .folgas-day { padding-left: 2px; padding-right: 2px; }
+  .folgas-names .folgas-chip { padding: 2px 1px; font-size: 0.58rem; }
+  .folgas-names .folgas-chip.folgas-store { border-left-width: 2px; }
 }
 
 .folgas-more {
@@ -5817,6 +5877,84 @@ button.folgas-day.off:enabled:hover {
   margin: 0 0 8px;
   color: var(--ink);
 }
+
+.folgas-sheet {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.folgas-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.folgas-table th,
+.folgas-table td {
+  padding: 8px 10px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.folgas-table tr > :last-child { border-right: 0; }
+.folgas-table tbody tr:last-child > td { border-bottom: 0; }
+
+.folgas-table th {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  background: var(--btn-row-action-bg);
+}
+
+.folgas-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.folgas-table tr.manager td { font-weight: 800; }
+
+.folgas-table td small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+.folgas-table tbody tr.folgas-group td {
+  font-weight: 800;
+  background: var(--btn-row-action-bg);
+}
+
+.folgas-table tbody tr.folgas-group.folgas-store td {
+  border-left: 4px solid var(--store);
+  background: color-mix(in srgb, var(--store) 24%, var(--surface));
+}
+
+.folgas-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.folgas-days span {
+  min-width: 26px;
+  padding: 2px 4px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.folgas-table .folgas-total {
+  width: 1%;
+  text-align: center;
+  font-weight: 800;
+}
+
+.folgas-weekday::first-letter { text-transform: uppercase; }
 
 .folgas-list {
   margin: 0;
