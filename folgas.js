@@ -122,7 +122,8 @@ function selectedEmployee() {
 async function loadEmployees() {
   const snapshot = await getDocs(collection(db, "acessos"));
   employees = snapshot.docs
-    .map((d) => d.data())
+    // Quem não tem login não tem uid: usa o ID do documento como identificador.
+    .map((d) => ({ ...d.data(), uid: d.data().uid || d.id }))
     .filter((p) => p.uid && p.nomeUsuario && p.cargo && !NOT_EMPLOYEES.includes(p.cargo.trim().toLowerCase()))
     .map((p) => ({
       uid: p.uid,
