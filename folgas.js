@@ -62,7 +62,7 @@ function element(tag, className, text) {
 }
 
 function storeLabel(loja) {
-  if (!loja) return "Sem loja";
+  if (!loja) return "Administrativo";
   return /^\d+$/.test(loja) ? `Loja ${loja}` : loja;
 }
 
